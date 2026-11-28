@@ -19,6 +19,12 @@ reconciliation, unavailable child-consent controls and the unverified contact.
 gates. The older dated measurements below are retained as history, not current
 uptime, job-count or completion claims.
 
+The executable follow-up passed backend/frontend/stack CI at `adc2248`. Public
+privacy/terms/cookies/refunds pages were then checked at HTTP 200 with the current
+notice date. The live jobs API returned no-store HTTP 503 with Retry-After 60,
+confirming deployed outage handling, not restored search or indexing.
+[Follow-up evidence](../evidence/20261128-release-followup.json).
+
 Updated November 21, 2026. [Rolewisp](https://rolewisp.vercel.app) is deployed
 with a persistent indexing worker. Coverage expansion remains paused at
 **71/78 platforms (91.0%)**. The [internal release checklist](RELEASE_CHECKLIST.md)

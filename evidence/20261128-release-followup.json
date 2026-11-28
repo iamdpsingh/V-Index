@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-28T16:12:47.820705+00:00",
+  "executable_revision": "adc224883ba74da59f8475416999b4b3fc5a7ea8",
+  "ci_url": "https://github.com/iamdpsingh/V-Index/actions/runs/46163670610",
+  "ci_result": "success backend/frontend/stack including PostgreSQL and Redis integration",
+  "local_validation": {
+    "backend_passed": 1215,
+    "backend_skipped_without_external_test_services": 66,
+    "targeted_desktop_mobile_browser_checks_passed": 22,
+    "ruff": "pass",
+    "format": "pass",
+    "mypy": "pass",
+    "web_build": "pass"
+  },
+  "production_public_checks": [
+    {
+      "path": "/privacy",
+      "status": 200,
+      "policy_date_current": true
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "policy_date_current": true
+    },
+    {
+      "path": "/cookies",
+      "status": 200,
+      "policy_date_current": true
+    },
+    {
+      "path": "/refunds",
+      "status": 200,
+      "policy_date_current": true
+    },
+    {
+      "path": "/api/v1/jobs?view=summary&limit=1",
+      "status": 503,
+      "retry_after": "60",
+      "no_store": true
+    },
+    {
+      "path": "/api/v1/providers",
+      "status": 200,
+      "policy_date_current": null
+    }
+  ],
+  "production_pipeline_restored": false,
+  "live_indexing_verified_after_quota_reset": false,
+  "operator_reported_blocker": "Neon data-transfer allowance exhausted; provider access/reset not supplied.",
+  "legal_release_approved": false,
+  "legal_remaining": "Verified grievance/support contact, processor/transfer details, child-data controls, recovery deletion reconciliation and responsible legal/operator sign-off.",
+  "temporary_test_dependencies_removed_MiB": 62.2,
+  "new_platforms_verified": 0
+}

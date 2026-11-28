@@ -79,7 +79,7 @@ closes its browser; no worker or local service remains running.
 The Node experiment resolves optional dependencies from the ignored directory:
 
 ```sh
-PUPPETEER_SKIP_DOWNLOAD=true npm install --prefix .cache/extraction-options/node --no-package-lock --ignore-scripts --no-audit --no-fund cheerio puppeteer-core axios
+PUPPETEER_SKIP_DOWNLOAD=true npm install --prefix .cache/extraction-options/node --no-package-lock --ignore-scripts --no-audit --no-fund cheerio puppeteer-core axios robots-parser
 node scripts/extraction_lab/node.cjs playwright
 ```
 
@@ -112,3 +112,7 @@ payment, integration or trial activation was fabricated. Current platform count
 is unchanged at 71/78, with zero new verified platforms from these experiments.
 
 [Complete scoped results](../evidence/20261128-extraction-options-comparison.json).
+
+Temporary Node packages and the downloaded Selenium driver were removed after
+testing (about 62 MiB reclaimed). No Java/Go/.NET runtime was installed locally.
+The shared pre-existing browser and shared package caches were preserved.
