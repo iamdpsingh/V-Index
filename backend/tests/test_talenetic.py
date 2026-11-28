@@ -80,6 +80,37 @@ def test_talenetic_native_employment_preserved_when_structured_field_is_absent()
         connector.parse((URL, body.replace(b"</html>", native + b"</html>")))
 
 
+def test_talenetic_application_metadata_decodes_entities_without_hiding_identity_mismatches():
+    connector = TaleneticConnector(HOST, httpx.AsyncClient())
+    body = detail().replace(b'"title": "Engineer"', b'"title": "Capacity &amp;amp; Demand Manager"')
+    body = body.replace(b">Engineer</h2>", b">Capacity &amp; Demand Manager</h2>")
+    body = body.replace(b'value="Engineer"', b'value="Capacity &amp;amp; Demand Manager"')
+    body = body.replace(b'"name": "Example"', b'"name": "Research &amp;amp; Development"')
+    body = body.replace(b'value="Example"', b'value="Research &amp;amp; Development"')
+    job = connector.parse((URL, body))[0]
+    assert job.title == "Capacity & Demand Manager" and job.company == "Research & Development"
+    with pytest.raises(ValueError, match="application title mismatch"):
+        connector.parse(
+            (
+                URL,
+                body.replace(
+                    b'value="Capacity &amp;amp; Demand Manager"',
+                    b'value="Other &amp;amp; Demand Manager"',
+                ),
+            )
+        )
+    with pytest.raises(ValueError, match="employer identity mismatch"):
+        connector.parse(
+            (
+                URL,
+                body.replace(
+                    b'value="Research &amp;amp; Development"',
+                    b'value="Other &amp;amp; Development"',
+                ),
+            )
+        )
+
+
 def test_talenetic_expired_pages_require_explicit_identity():
     connector = TaleneticConnector(HOST, httpx.AsyncClient())
     body = b"""<html><h1 class="expired-title">This job has <span>expired</span></h1>

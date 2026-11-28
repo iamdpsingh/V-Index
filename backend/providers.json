@@ -3425,9 +3425,21 @@
           "publisher_supplied_company_label": 77
         },
         "error": "Full snapshot incomplete; a sitemap-linked detail failed validation or returned HTTP 410"
+      },
+      {
+        "provider": "Talenetic",
+        "url": "https://www.procontractjobs.com/",
+        "at": "2026-11-28T16:38:47.973437+00:00",
+        "complete": false,
+        "status": "FAILED",
+        "count": 34,
+        "roster_count": 38993,
+        "code_sha256": "543a89b678c63be7899073d1c2319c3e68640d885237a12ae2e7e77d5ddd92d7",
+        "error": "Upstream HTTP 410",
+        "evidence": "evidence/20261128-talenetic-native-repair.json"
       }
     ],
-    "last_run_at": "2026-11-20T10:21:35.635768+00:00",
+    "last_run_at": "2026-11-28T16:38:47.973437+00:00",
     "extraction_count": 2844,
     "failure_reason": "One board passed completely; the second has stale or removed sitemap entries and has not completed.",
     "limitations": [
@@ -3437,7 +3449,8 @@
       "Worker checkpoints each detail independently, with a six-hour snapshot window and bounded pacing/concurrency; no partial reconciliation",
       "The source often supplies Partner Jobs as company; this publisher-provided label is preserved and flagged, rather than guessing an employer from prose",
       "Snapshot bound 50000 candidates, maximum 10000 URLs per sitemap partition; anonymous public pages only",
-      "Pro Contract Jobs unfiltered active-search route /job-search-results is disallowed by current robots policy, so it was not requested as an alternative to stale sitemap discovery"
+      "Pro Contract Jobs unfiltered active-search route /job-search-results is disallowed by current robots policy, so it was not requested as an alternative to stale sitemap discovery",
+      "November 28: repaired double-encoded application title/company entity comparison; 34 native details passed before a sitemap-linked HTTP 410. This was a bounded sample, not a full rerun."
     ]
   },
   {
@@ -3481,16 +3494,35 @@
   {
     "name": "CareerSiteCloud",
     "kind": "job_board",
-    "implementation_status": "NOT_STARTED",
-    "evidence_status": "NOT_STARTED",
+    "implementation_status": "IMPLEMENTED",
+    "evidence_status": "BLOCKED",
     "risk": "HIGH",
-    "risk_basis": "Planning estimate; not validated provider behavior",
-    "examples": [],
-    "last_run_at": null,
-    "extraction_count": null,
-    "failure_reason": null,
+    "risk_basis": "Fresh native WPP tenant details work; full search enumeration returns HTTP 502",
+    "examples": [
+      {
+        "provider": "CareerSiteCloud",
+        "url": "https://wpp.careersitecloud.com",
+        "at": "2026-11-28T16:47:09.713003+00:00",
+        "finished_at": "2026-11-28T16:47:48.796958+00:00",
+        "complete": false,
+        "status": "FAILED",
+        "count": 9,
+        "code_sha256": "c18adb8b74632c192423dbe2ecc2c5b8534c0bde3706243a82d32c680b75720f",
+        "error": "Full search HTTP 502; homepage includes a job detail returning HTTP 301",
+        "evidence": "evidence/20261128-careersitecloud-native-sample.json"
+      }
+    ],
+    "last_run_at": "2026-11-28T16:47:48.796958+00:00",
+    "extraction_count": 9,
+    "failure_reason": "Nine native details validated; complete roster and second independent installation remain unverified.",
     "limitations": [
-      "Connector not implemented"
+      "Only reviewed wpp.careersitecloud.com is accepted; vendor apex robots 403 does not establish tenant availability",
+      "Native title, employer, full description, location, posting date, employment type and public application URL parsed on nine current details",
+      "Bounded 5000-job enumeration requires exact page totals, distinct IDs and stable full roster before and after details; no partial snapshot can publish",
+      "The unfiltered /search endpoint returns HTTP 502; a homepage-linked detail returned HTTP 301 and was not automatically followed",
+      "Search pagination parser is tested against the observed template, but full unfiltered live enumeration remains unverified",
+      "The /wpp route is a keyword-filtered view, not an independent installation and not full-board evidence",
+      "No production data imported; this platform remains excluded from the 71/78 verified count"
     ]
   },
   {

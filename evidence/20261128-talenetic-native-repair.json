@@ -1,0 +1,187 @@
+{
+  "at": "2026-11-28T16:38:47.973437+00:00",
+  "provider": "Talenetic",
+  "source": "https://www.procontractjobs.com/",
+  "complete": false,
+  "sample_limit": 200,
+  "checked_details": [
+    {
+      "identifier": "4648355",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648355/kitchen---catering-assistant-in-not-specified-adecco/"
+    },
+    {
+      "identifier": "4648354",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648354/packaging-operatives---immediate-start-ng2-in-wilford-nottingham-barker-ross/"
+    },
+    {
+      "identifier": "4648353",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648353/cleaner-in-chester-cheshire-rapid-resourcing-ltd/"
+    },
+    {
+      "identifier": "4648352",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648352/food-services-assistant---waiting-staff-in-southmoor-planet-recruitment/"
+    },
+    {
+      "identifier": "4648351",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648351/reprographics-assistant-in-greater-london-timeplan-education/"
+    },
+    {
+      "identifier": "4648350",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648350/production-operative-in-inverness-highland-global-highland/"
+    },
+    {
+      "identifier": "4648349",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648349/weekend-kitchen-porter-in-ware-in-puckeridge-hertfordshire-berry-recruitment/"
+    },
+    {
+      "identifier": "4648348",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648348/finance-administrator-in-not-specified-academics/"
+    },
+    {
+      "identifier": "4648347",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648347/receptionist-in-madingley-cambridgeshire-select-recruitment-specialists-ltd/"
+    },
+    {
+      "identifier": "4648346",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648346/capacity--and-amp-demand-manager---dv-cleared-in-corsham-wiltshire-partner-jobs/"
+    },
+    {
+      "identifier": "4648338",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648338/cleaner-with-dbs-in-city-of-york-coyle-personnel/"
+    },
+    {
+      "identifier": "4648337",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648337/multi-carpenter-in-brent-greater-london-build-recruitment/"
+    },
+    {
+      "identifier": "4648336",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648336/multi-plumber-in-brent-greater-london-build-recruitment/"
+    },
+    {
+      "identifier": "4648335",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648335/night-shift-warehouse-operatives---1501-per-hour-in-sandwell-winner-recruitment/"
+    },
+    {
+      "identifier": "4648334",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648334/shovel-driver---multiskilleddriver-360shovel-in-stanwell-moor-surrey-gi-group/"
+    },
+    {
+      "identifier": "4648333",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648333/forklift-operative-in-worlingham-suffolk-hales-group/"
+    },
+    {
+      "identifier": "4648332",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648332/container-unloader-in-sudbury-suffolk-just-temps/"
+    },
+    {
+      "identifier": "4648331",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648331/warehouse-operative-in-washington-tyne-and-wear-westray-recruitment-consultants-ltd/"
+    },
+    {
+      "identifier": "4648330",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648330/warehouse-operative-in-not-specified-senior-salmon/"
+    },
+    {
+      "identifier": "4648329",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648329/picking-and-packing-operative-in-wymondham-norfolk-just-temps/"
+    },
+    {
+      "identifier": "4648328",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648328/postal-delivery-driver-in-maidenhead-berkshire-pin-point-recruitment/"
+    },
+    {
+      "identifier": "4648327",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648327/warehouse-operative-early---late-shift-in-not-specified-hr-go-recruitment/"
+    },
+    {
+      "identifier": "4648326",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648326/postal-delivery-driver-in-melton-mowbray-leicestershire-pin-point-recruitment/"
+    },
+    {
+      "identifier": "4648325",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648325/parcel-sorter-in-cosford-shropshire-ideal-recruit-ltd/"
+    },
+    {
+      "identifier": "4648324",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648324/van-driver-35-tonne-in-not-specified-premier-work-support/"
+    },
+    {
+      "identifier": "4648323",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648323/class-1-driver-in-not-specified-acorn-by-synergie/"
+    },
+    {
+      "identifier": "4648322",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648322/warehouse-operative---nights-in-not-specified-interaction-recruitment/"
+    },
+    {
+      "identifier": "4648321",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648321/class-1-driver-in-not-specified-integra-resourcing/"
+    },
+    {
+      "identifier": "4648320",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648320/warehouse-operator-in-grangemouth-falkirk-search-consultancy-ltd/"
+    },
+    {
+      "identifier": "4648319",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648319/primary-supply-teacher-in-horsham-west-sussex-academics/"
+    },
+    {
+      "identifier": "4648318",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648318/forklift-operative-in-streethay-staffordshire-gi-group/"
+    },
+    {
+      "identifier": "4648317",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648317/hgv-class-1-driver-in-suffolk-arc-group/"
+    },
+    {
+      "identifier": "4648316",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648316/forklift-driver-in-aston-clinton-buckinghamshire-zoom-recruitment/"
+    },
+    {
+      "identifier": "4648315",
+      "status": "active",
+      "url": "https://www.procontractjobs.com/jobs/4648315/van-delivery-driver-in-southampton-hampshire-driver-hire-southampton-and-winchester/"
+    }
+  ],
+  "roster_count": 38993,
+  "roster_sha256": "933f2ab9f3befffcb32004009d0fcd10cfa80256f6d499f808e6cc7c0d1fd8f4",
+  "error_kind": "UpstreamStatusError",
+  "error": "Upstream HTTP 410",
+  "failed_identifier": "4648314",
+  "failed_url": "https://www.procontractjobs.com/jobs/4648314/forklift-operative-in-havant-hampshire-srg-recruitment-ltd/",
+  "connector_sha256": "543a89b678c63be7899073d1c2319c3e68640d885237a12ae2e7e77d5ddd92d7",
+  "scope": "Isolated public native extraction; not production indexing or complete platform verification"
+}

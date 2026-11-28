@@ -1,5 +1,14 @@
 # Rolewisp release status
 
+## November 28 coverage expansion resumed
+
+The owner resumed the seven remaining platforms. A real Talenetic entity-comparison
+bug is repaired, and a CareerSiteCloud connector is integrated against the reviewed
+WPP tenant with nine freshly validated native details. Full enumeration remains
+blocked; recorded coverage stays **71/78**, not 72/78.
+[Implementation, evidence and outstanding gates](COVERAGE_RESUMPTION_2026-11-28.md).
+Earlier statements below that expansion is paused are historical.
+
 ## November 28 current outage and extraction experiments
 
 The public jobs API was observed failing while the static site/catalogue remained

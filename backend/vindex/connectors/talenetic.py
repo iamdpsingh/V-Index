@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+from html import unescape
 from typing import Any
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import ParseError
@@ -165,10 +166,10 @@ class TaleneticConnector:
                 raise ValueError("Missing or ambiguous Talenetic posting field")
             return str(nodes[0].get("value", "")).strip()
 
-        if value("externaljobtitle") != title:
+        if unescape(value("externaljobtitle")) != title:
             raise ValueError("Talenetic application title mismatch")
         company = text(row["hiringOrganization"]["name"])
-        if not company or company != value("externalcompanyname"):
+        if not company or company != unescape(value("externalcompanyname")):
             raise ValueError("Talenetic employer identity mismatch")
         if not soup.select(f"#shortlist{identifier}, [data-vacancy='{identifier}']"):
             raise ValueError("Talenetic native job identity mismatch")

@@ -15,7 +15,11 @@ they do not override the latest owner scope below.
   preserve their branches/commits rather than assuming an unreviewed merge is needed.
 - Current scope: production/product/operations/handoff work. Production and reviewed
   pushes are authorized for the existing Vercel project. Coverage expansion is
-  paused at 71/78, without waiving the original 78-platform acceptance requirement.
+  resumed by the owner on November 28 from 71/78. Work on all seven remaining
+  platforms with genuine complete evidence; the original 78-platform acceptance
+  requirement and all access/closure safeguards remain. Production Neon quota
+  exhaustion does not authorize spending or bypassing provider limits; use isolated
+  validation environments until production database access is restored.
 - No paid purchase, upgrade or domain purchase is authorized. Keep existing-provider
   failure repairs honest; never count partial/blocked runs or third-party samples
   as complete reusable platform coverage. No promise of challenge rank/acquisition.

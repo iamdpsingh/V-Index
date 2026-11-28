@@ -19,6 +19,8 @@ from vindex.connectors.brassring import PORTALS as BRASSRING_PORTALS
 from vindex.connectors.brassring import BrassRingConnector
 from vindex.connectors.breezy import BreezyConnector
 from vindex.connectors.careerplug import CareerPlugConnector
+from vindex.connectors.careersitecloud import HOSTS as CAREERSITECLOUD_HOSTS
+from vindex.connectors.careersitecloud import CareerSiteCloudConnector
 from vindex.connectors.comeet import TENANT as COMEET_TENANT
 from vindex.connectors.comeet import UID as COMEET_UID
 from vindex.connectors.comeet import ComeetConnector
@@ -128,6 +130,10 @@ def detect(url: str) -> tuple[str, str]:
         or p.port not in (None, 443)
     ):
         raise ValueError("Use an HTTPS hosted career board URL without credentials or custom ports")
+    if p.hostname in CAREERSITECLOUD_HOSTS:
+        if p.path not in {"", "/"} or p.query or p.fragment:
+            raise ValueError("Expected an unfiltered reviewed CareerSiteCloud board root")
+        return "careersitecloud", p.hostname
     if p.hostname in TALENETIC_HOSTS:
         if p.path not in {"", "/"} or p.query or p.fragment:
             raise ValueError("Expected an unfiltered reviewed Talenetic board root")
@@ -493,6 +499,8 @@ def create_connector(
         return TalentReefConnector(slug, client)
     if provider == "gem":
         return GemConnector(slug, company, client)
+    if provider == "careersitecloud":
+        return CareerSiteCloudConnector(slug, client)
     if provider == "talenetic":
         return TaleneticConnector(slug, client)
     if provider == "jobmount":
