@@ -1,0 +1,372 @@
+{
+  "recorded_at": "2026-11-28T16:03:42.056156+00:00",
+  "scope": "Every runnable library in the owner list plus three HTTP clients. Exact execution scopes differ; this is not full provider coverage.",
+  "main_list_libraries_executed": 10,
+  "additional_http_clients_executed": 3,
+  "distinct_tools_executed": 13,
+  "subexperiments": [
+    {
+      "tool": "playwright",
+      "version": "1.64.1",
+      "source": "https://jobs.rubyonrails.org/",
+      "scope": "Live native roster rendered; all other network requests blocked. Separate synthetic JS waiting check is not coverage.",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "dynamic_fixture_passed": true,
+      "at": "2026-11-28T15:56:19.591Z",
+      "seconds": 4.4,
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "puppeteer",
+      "version": "25.19.0",
+      "source": "https://jobs.rubyonrails.org/",
+      "scope": "Live native roster rendered; all other network requests blocked. Separate synthetic JS waiting check is not coverage.",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "dynamic_fixture_passed": true,
+      "at": "2026-11-28T15:56:21.734Z",
+      "seconds": 2.09,
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "selenium",
+      "scope": "Render cached native HTML plus synthetic JS waiting check; browser network blocked",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 7.299,
+      "version": "4.54.0",
+      "at": "2026-11-28T15:56:30.586024+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "scrapy",
+      "scope": "One live robots-aware Scrapy crawl and cached native HTML parser check",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 3.094,
+      "version": "2.20.0",
+      "at": "2026-11-28T15:58:23.412206+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "beautifulsoup",
+      "scope": "Parse the identical cached, fresh native HTML; no crawler completeness claim",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 0.132,
+      "version": "4.15.0",
+      "at": "2026-11-28T15:56:12.693802+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "cheerio",
+      "version": "1.2.0",
+      "source": "https://jobs.rubyonrails.org/",
+      "scope": "Parse identical cached fresh native HTML",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "dynamic_fixture_passed": null,
+      "at": "2026-11-28T15:56:13.703Z",
+      "seconds": 0.15,
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "crawlee",
+      "scope": "One live robots-aware BeautifulSoupCrawler request; adaptive fallback not tested",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 2.149,
+      "version": "1.11.4",
+      "at": "2026-11-28T16:02:54.964012+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "crawlee-browser",
+      "scope": "One live robots-aware PlaywrightCrawler render; fingerprint generation disabled, other network requests blocked",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 3.885,
+      "version": "1.11.4",
+      "at": "2026-11-28T16:02:59.105204+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "httpx",
+      "scope": "Independent live HTTP read followed by the same HTML parser",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 1.168,
+      "version": "0.28.1",
+      "at": "2026-11-28T15:56:14.948516+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "requests",
+      "scope": "Independent live HTTP read followed by the same HTML parser",
+      "source": "https://jobs.rubyonrails.org/",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "seconds": 1.207,
+      "version": "2.34.2",
+      "at": "2026-11-28T15:56:17.274891+00:00",
+      "platform_coverage_granted": false
+    },
+    {
+      "tool": "axios",
+      "version": "1.21.1",
+      "source": "https://jobs.rubyonrails.org/",
+      "scope": "Independent live HTTP read followed by Cheerio parsing",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "dynamic_fixture_passed": null,
+      "at": "2026-11-28T15:56:15.141Z",
+      "seconds": 1.39,
+      "platform_coverage_granted": false
+    },
+    {
+      "job_links": 11,
+      "matches_native_roster": true,
+      "platform_coverage_granted": false,
+      "scope": "Colly visits loopback serving identical freshly fetched native HTML; not a live external Go crawl or coverage claim",
+      "status": "PASS",
+      "tool": "colly",
+      "version": "2.2.0",
+      "runner_url": "https://github.com/iamdpsingh/V-Index/actions/runs/46162783085"
+    },
+    {
+      "tool": "jsoup",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "scope": "Parse identical freshly fetched native HTML; no live Java crawler or coverage claim",
+      "platform_coverage_granted": false,
+      "version": "1.24.1",
+      "runner_url": "https://github.com/iamdpsingh/V-Index/actions/runs/46162783085"
+    },
+    {
+      "tool": "html-agility-pack",
+      "status": "PASS",
+      "job_links": 11,
+      "matches_native_roster": true,
+      "platform_coverage_granted": false,
+      "scope": "Parse identical freshly fetched native HTML; not a live .NET crawler or coverage claim",
+      "version": "1.13.1",
+      "runner_url": "https://github.com/iamdpsingh/V-Index/actions/runs/46162783085"
+    }
+  ],
+  "baseline": {
+    "scope": "Native single-page roster plus one validated detail; not full collection",
+    "source": "https://jobs.rubyonrails.org/",
+    "ids": [
+      "44538",
+      "44697",
+      "44709",
+      "44738",
+      "44739",
+      "44740",
+      "44769",
+      "44770",
+      "44771",
+      "44802",
+      "44835"
+    ],
+    "job_links": 11,
+    "html_sha256": "38fdf71fe6016564f45c8ff09bd5949d42188339e551f15e459f85d5b58a8e59",
+    "sample_detail": {
+      "title": "/^Full-?stack Engineer$/i",
+      "company": "Better Stack",
+      "location": "North America & Europe",
+      "description_characters": 4278,
+      "source_url": "https://jobs.rubyonrails.org/jobs/44835-full-stack-engineer-i-better-stack",
+      "application_url": "https://betterstack.com/careers/fullstack-engineer"
+    },
+    "at": "2026-11-28T15:55:18.305987+00:00",
+    "platform_coverage_granted": false
+  },
+  "remaining_source_policy_rechecks": {
+    "checks": [
+      {
+        "platform": "Dover",
+        "url": "https://jobs.dover.com/api/v1/careers-page-slug/salsa",
+        "robots_allowed": false,
+        "target_requested": false,
+        "native_route": false
+      },
+      {
+        "platform": "Paycor",
+        "url": "https://recruitingbypaycor.com/career/CareerHome.action",
+        "robots_allowed": false,
+        "target_requested": false,
+        "native_route": false
+      },
+      {
+        "platform": "UltiPro",
+        "url": "https://recruiting.ultipro.com/INF1010INFT/JobBoard/a1f626ce-9a88-4c30-86ee-6562ee8ea030/JobBoard/LoadSearchResults",
+        "robots_allowed": true,
+        "target_requested": false,
+        "native_route": false
+      },
+      {
+        "platform": "UltiPro",
+        "url": "https://recruiting.ultipro.com/INF1010INFT/JobBoard/a1f626ce-9a88-4c30-86ee-6562ee8ea030/JobBoardView/LoadSearchResults",
+        "robots_allowed": false,
+        "target_requested": false,
+        "native_route": true
+      },
+      {
+        "platform": "Paycom",
+        "url": "https://www.paycomonline.net/v4/ats/web.php/portal/5FDAD4C9F20D7D00310983697A309125",
+        "robots_allowed": true,
+        "target_requested": false,
+        "native_route": false
+      },
+      {
+        "platform": "Paycom",
+        "url": "https://portal-applicant-tracking.us-cent.paycomonline.net/api/ats/job-posting-previews/search",
+        "robots_allowed": false,
+        "target_requested": false,
+        "native_route": false
+      }
+    ],
+    "at": "2026-11-28T15:55:23.732925+00:00",
+    "platform_coverage_granted": false
+  },
+  "remaining_platform_browser_inspection": {
+    "scope": "Fresh isolated Playwright inspection of reviewed wrappers; not full coverage. Policy-denied and unreviewed requests blocked before sending.",
+    "results": [
+      {
+        "platform": "Dover",
+        "url": "https://jobs.dover.com/salsa",
+        "at": "2026-11-28T16:00:10.625Z",
+        "platform_coverage_granted": false,
+        "complete_enumeration_proven": false,
+        "http_status": 200,
+        "heading": [],
+        "visible_text_characters": 122,
+        "jobposting_blocks": 0,
+        "observed_job_link_candidates": 0,
+        "status": "INVESTIGATED_NOT_VERIFIED",
+        "request_count": 21,
+        "blocked_requests": [
+          {
+            "host": "stackpath.bootstrapcdn.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "fonts.googleapis.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "fonts.googleapis.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "rsms.me",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "www.googletagmanager.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "static.cloudflareinsights.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "challenges.cloudflare.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "r.dover.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "jobs.dover.com",
+            "path": "/api/v1/users/auth_context",
+            "reason": "robots_disallowed"
+          },
+          {
+            "host": "r.dover.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "r.dover.com",
+            "path": "[not requested]",
+            "reason": "unreviewed_origin"
+          },
+          {
+            "host": "jobs.dover.com",
+            "path": "/static/search-builder2/static/dover-BejPtGyj.svg",
+            "reason": "nonessential_resource"
+          }
+        ]
+      },
+      {
+        "platform": "Paycom",
+        "url": "https://www.paycomonline.net/v4/ats/web.php/portal/5FDAD4C9F20D7D00310983697A309125",
+        "at": "2026-11-28T16:00:44.965Z",
+        "platform_coverage_granted": false,
+        "complete_enumeration_proven": false,
+        "http_status": 404,
+        "status": "INVESTIGATED_NOT_VERIFIED",
+        "request_count": 1,
+        "blocked_requests": []
+      }
+    ]
+  },
+  "unexecuted": [
+    {
+      "tool": "Octoparse",
+      "status": "BLOCKED_NO_ACCOUNT",
+      "source": "https://helpcenter.octoparse.com/en/articles/6470909-download-installation-login"
+    },
+    {
+      "tool": "ParseHub",
+      "status": "BLOCKED_NO_ACCOUNT",
+      "source": "https://www.parsehub.com/quickstart"
+    },
+    {
+      "tool": "Browse AI",
+      "status": "BLOCKED_NO_ACCOUNT",
+      "source": "https://www.browse.ai/pricing"
+    },
+    {
+      "tool": "WebHarvy",
+      "status": "BLOCKED_WINDOWS_UNAVAILABLE",
+      "source": "https://www.webharvy.com/download.html"
+    }
+  ],
+  "verified_platform_count_unchanged": 71,
+  "new_verified_platforms": 0,
+  "paid_services_started": false,
+  "production_pipeline_restored": false,
+  "production_blocker": "Owner reports Neon data-transfer quota exhausted. CLI access also requires renewed owner login.",
+  "privacy_review_status": "Paused while extraction options are prioritised per owner steering."
+}

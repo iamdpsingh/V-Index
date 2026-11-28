@@ -126,7 +126,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "tool",
-        choices=["prepare", "httpx", "requests", "beautifulsoup", "scrapy", "crawlee", "selenium"],
+        choices=[
+            "prepare",
+            "httpx",
+            "requests",
+            "beautifulsoup",
+            "scrapy",
+            "crawlee",
+            "crawlee-browser",
+            "selenium",
+        ],
     )
     args = parser.parse_args()
     started = time.monotonic()
@@ -207,30 +216,71 @@ def main() -> None:
             if cached_ids != identifiers(links):
                 raise ValueError("Live and cached Scrapy inputs disagree")
             scope = "One live robots-aware Scrapy crawl and cached native HTML parser check"
-        elif args.tool == "crawlee":
+        elif args.tool in ("crawlee", "crawlee-browser"):
             os.environ["CRAWLEE_STORAGE_DIR"] = str(ROOT / "crawlee-storage")
             from crawlee import ConcurrencySettings, Request
-            from crawlee.crawlers import BeautifulSoupCrawler
+            from crawlee.crawlers import BeautifulSoupCrawler, PlaywrightCrawler
+            from crawlee.request_loaders import ThrottlingRequestManager
+            from crawlee.storages import RequestQueue
 
             async def crawl():
                 links = []
-                crawler = BeautifulSoupCrawler(
-                    max_requests_per_crawl=1,
-                    max_request_retries=0,
-                    respect_robots_txt_file=True,
-                    concurrency_settings=ConcurrencySettings(max_concurrency=1),
-                )
+                queue = await RequestQueue.open()
+                options = {
+                    "max_requests_per_crawl": 1,
+                    "max_request_retries": 0,
+                    "respect_robots_txt_file": True,
+                    "use_session_pool": False,
+                    "request_manager": ThrottlingRequestManager(
+                        inner=queue, domains=[HOST], request_manager_opener=RequestQueue.open
+                    ),
+                    "concurrency_settings": ConcurrencySettings(max_concurrency=1),
+                }
+                if args.tool == "crawlee-browser":
+                    crawler = PlaywrightCrawler(
+                        **options,
+                        browser_launch_options={
+                            "executable_path": os.environ["EXTRACTION_BROWSER"]
+                        },
+                        browser_new_context_options={
+                            "user_agent": AGENT,
+                            "service_workers": "block",
+                        },
+                        fingerprint_generator=None,
+                        headless=True,
+                    )
+
+                    @crawler.pre_navigation_hook
+                    async def network_scope(context):
+                        async def route_request(route):
+                            if route.request.url == URL:
+                                await route.continue_()
+                            else:
+                                await route.abort()
+
+                        await context.page.route("**/*", route_request)
+                else:
+                    crawler = BeautifulSoupCrawler(**options)
 
                 @crawler.router.default_handler
                 async def handle(context):
-                    links.extend(a.get("href", "") for a in context.soup.select("a[href]"))
+                    if args.tool == "crawlee-browser":
+                        links.extend(
+                            await context.page.locator("a[href]").evaluate_all(
+                                "all => all.map(a => a.getAttribute('href'))"
+                            )
+                        )
+                    else:
+                        links.extend(a.get("href", "") for a in context.soup.select("a[href]"))
 
                 await crawler.run([Request.from_url(URL, headers={"User-Agent": AGENT})])
                 return links
 
             links = asyncio.run(crawl())
             scope = (
-                "One live robots-aware BeautifulSoupCrawler request; browser fallback not tested"
+                "One live robots-aware PlaywrightCrawler render; fingerprint generation disabled, other network requests blocked"
+                if args.tool == "crawlee-browser"
+                else "One live robots-aware BeautifulSoupCrawler request; adaptive fallback not tested"
             )
         elif args.tool == "selenium":
             from selenium import webdriver
@@ -279,7 +329,11 @@ def main() -> None:
             scope,
             seconds=round(time.monotonic() - started, 3),
             version=importlib.metadata.version(
-                "beautifulsoup4" if args.tool == "beautifulsoup" else args.tool
+                "beautifulsoup4"
+                if args.tool == "beautifulsoup"
+                else "crawlee"
+                if args.tool == "crawlee-browser"
+                else args.tool
             ),
         )
     except Exception as error:

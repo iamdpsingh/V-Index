@@ -29,7 +29,7 @@ Single-trial timings are diagnostic only and are not a performance benchmark.
 | Scrapy | Native HTML selector check plus a one-page live robots-aware crawler with redirects/proxies/retries disabled |
 | Beautiful Soup | Parse identical fresh native HTML and compare the exact posting-ID set |
 | Cheerio | Same native HTML and posting-ID comparison |
-| Crawlee | One live robots-aware BeautifulSoupCrawler request; adaptive/browser fallback not yet demonstrated |
+| Crawlee | Live BeautifulSoupCrawler and PlaywrightCrawler tests; robots pacing manager enabled, fingerprint generator disabled; adaptive switching itself not tested |
 | Colly | Disposable GitHub runner; crawler reads a loopback server serving the fresh native HTML; no external Go crawl claim |
 | jsoup | Disposable GitHub runner; parse the fresh native HTML with Java |
 | Html Agility Pack | Disposable GitHub runner; parse the fresh native HTML with .NET |
@@ -87,3 +87,28 @@ The manual `Extraction options lab` workflow tests Java, Go and .NET without
 installing their runtimes on the owner's computer. Its temporary public input
 is not uploaded; result JSON artifacts expire after seven days. Actual run
 outcomes and versions must be attached before claiming those tests passed.
+
+## Recorded results, November 28
+
+All ten runnable libraries in the main list passed their stated extraction
+experiments; the three additional HTTP-client controls also passed. Each matched
+the same eleven native posting IDs. Crawlee passed both HTTP and browser modes.
+The Java/Go/.NET [actual disposable-runner job](https://github.com/iamdpsingh/V-Index/actions/runs/46162783085)
+passed, as did [repository CI](https://github.com/iamdpsingh/V-Index/actions/runs/46162723862).
+These are fourteen subexperiments covering thirteen distinct tools, not fourteen
+new platforms or proof that every crawler feature works.
+
+The fresh Dover browser inspection returned HTTP 200 but no demonstrated roster;
+its `/api/v1/users/auth_context` request was robots-disallowed and blocked before
+sending. Unreviewed telemetry, challenge, font and asset origins were also blocked.
+This constrained experiment does not establish what a fully authorised browser
+session would show. The previously reviewed Paycom wrapper returned HTTP 404;
+its posting-search API remains robots-disallowed. None of these observations is
+an empty-success enumeration or permission to close existing listings.
+
+Four no-code options were not executed: three require accounts the owner does
+not have; WebHarvy requires an unavailable Windows environment. No signup,
+payment, integration or trial activation was fabricated. Current platform count
+is unchanged at 71/78, with zero new verified platforms from these experiments.
+
+[Complete scoped results](../evidence/20261128-extraction-options-comparison.json).
