@@ -1,0 +1,68 @@
+name: Extraction options lab
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-parsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Fetch one permitted native comparison input
+        env:
+          PYTHONPATH: backend
+        run: uv run python scripts/extraction_lab/probe.py prepare
+      - name: Execute jsoup on the native HTML
+        continue-on-error: true
+        run: |
+          curl --fail --location --max-time 60 https://jsoup.org/packages/jsoup-1.24.1.jar --output .cache/extraction-options/jsoup.jar
+          javac -cp .cache/extraction-options/jsoup.jar scripts/extraction_lab/JsoupProbe.java
+          java -cp .cache/extraction-options/jsoup.jar:scripts/extraction_lab JsoupProbe
+      - name: Execute Colly against loopback native HTML
+        continue-on-error: true
+        run: |
+          mkdir -p .cache/extraction-options/go
+          cp scripts/extraction_lab/colly.go .cache/extraction-options/go/main.go
+          cd .cache/extraction-options/go
+          go mod init rolewisp-extraction-experiment
+          go get github.com/gocolly/colly/v2@v2.2.0
+          go build -o ../colly-probe .
+          cd ../../..
+          .cache/extraction-options/colly-probe
+      - name: Execute Html Agility Pack on the native HTML
+        continue-on-error: true
+        run: |
+          dotnet new console --framework net10.0 --output .cache/extraction-options/dotnet
+          cp scripts/extraction_lab/Program.cs .cache/extraction-options/dotnet/Program.cs
+          dotnet add .cache/extraction-options/dotnet package HtmlAgilityPack --version 1.13.1
+          dotnet run --project .cache/extraction-options/dotnet
+      - name: Verify all three actual experiment results
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('.cache/extraction-options')
+          for tool in ['jsoup', 'colly', 'html-agility-pack']:
+              result = json.loads((root / f'{tool}.json').read_text())
+              assert result['status'] == 'PASS', result
+              assert result['platform_coverage_granted'] is False
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-extraction-results
+          path: .cache/extraction-options/*.json
+          retention-days: 7
