@@ -4,7 +4,7 @@ from datetime import UTC, timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from vindex.db import Event, Job, Observation, Source, now
 from vindex.records import merge_records
@@ -63,7 +63,11 @@ def ingest(session: Session, source: Source, batch: Enumeration, checked=None) -
         raise ValueError("Duplicate external identifiers")
     existing = {
         o.external_id: o
-        for o in session.scalars(select(Observation).where(Observation.source_id == source.id))
+        for o in session.scalars(
+            select(Observation)
+            .options(defer(Observation.data))
+            .where(Observation.source_id == source.id)
+        )
     }
     touched: set[int] = set()
     moved: set[int] = set()
@@ -78,7 +82,9 @@ def ingest(session: Session, source: Source, batch: Enumeration, checked=None) -
             if source.provider == "employer_posting"
             else identity(item)
         )
-        canonical = session.scalar(select(Job).where(Job.identity == key))
+        # Incoming observations supply the new record. Reading the previous large
+        # JSON payload again wastes outbound database quota on every refresh.
+        canonical = session.scalar(select(Job).options(defer(Job.data)).where(Job.identity == key))
         if canonical is None:
             canonical = Job(identity=key, data=data, first_seen=checked, last_changed=checked)
             session.add(canonical)

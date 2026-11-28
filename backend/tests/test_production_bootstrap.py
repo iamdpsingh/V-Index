@@ -1,6 +1,9 @@
 from datetime import UTC, datetime
+from unittest.mock import Mock
 
+import pytest
 from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
 from vindex.db import Source
 from vindex.ingest import aware
 
@@ -35,3 +38,25 @@ def test_worker_rejects_invalid_config_without_printing_connections(monkeypatch,
     monkeypatch.setenv("REDIS_URL", "https://PRIVATE_CREDENTIAL_CANARY@example.com")
     assert startup.main() == 1
     assert "CANARY" not in caplog.text
+
+
+def test_bootstrap_retries_database_outage_and_never_logs_driver_secrets(monkeypatch):
+    operation = Mock(
+        side_effect=[
+            OperationalError("PRIVATE_SQL", {}, Exception("PRIVATE_DRIVER")),
+            {"ready": True},
+        ]
+    )
+    log = Mock()
+    delays = []
+    monkeypatch.setattr(startup.time, "sleep", delays.append)
+    assert startup.wait_for_database_registration(operation, log) == {"ready": True}
+    assert delays == [30] and operation.call_count == 2
+    assert "PRIVATE_" not in str(log.mock_calls)
+
+
+def test_bootstrap_does_not_hide_programming_failures():
+    with pytest.raises(ValueError):
+        startup.wait_for_database_registration(
+            Mock(side_effect=ValueError("invalid configuration")), Mock()
+        )

@@ -1,5 +1,9 @@
 # Documentation register
 
+November 28 additions: [extraction option experiments](EXTRACTION_OPTIONS_REVIEW.md),
+[public privacy/legal readiness review](PRIVACY_REVIEW_2026-11-28.md), and the
+[current quota-outage status](RELEASE_STATUS.md). Earlier measurements remain dated.
+
 Reconciled November 21, 2026 (IST). Owner: Dhruv Pratap Singh. All first-party
 Markdown references are classified below; active instructions no longer rely
 on old milestones/frontend assignments/deployment holds. Dated history and native

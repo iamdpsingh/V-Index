@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
 from sqlalchemy import func, select, text
-from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError, InterfaceError, OperationalError
 
 from vindex.accounts.api import router as account_router
 from vindex.accounts.email_verification import recovery_router
@@ -29,6 +29,7 @@ from vindex.db import Job, Observation, Run, Session, Source, now
 from vindex.ingest import aware
 from vindex.operations import log_event, snapshot
 from vindex.plans import router as plans_router
+from vindex.public_queries import public_data
 from vindex.records import public_job
 from vindex.schemas import JobOut, RunOut, SearchOut, SearchSummaryOut, SourceCreate, SourceOut
 
@@ -59,8 +60,11 @@ async def fresh_api_responses(request: Request, call_next):
             if isinstance(code, str) and len(code) == 5 and code.isascii() and code.isalnum():
                 fields["sqlstate"] = code
         log_event("api_failure", **fields)
+        unavailable = isinstance(error, (OperationalError, InterfaceError))
         response = JSONResponse(
-            status_code=500, content={"detail": "Service temporarily unavailable"}
+            status_code=503 if unavailable else 500,
+            content={"detail": "Service temporarily unavailable"},
+            headers={"Retry-After": "60"} if unavailable else None,
         )
     if request.url.path.startswith("/api/v1/") or request.url.path == "/health":
         # Polling must read the current index, not a browser/CDN snapshot.
@@ -300,7 +304,7 @@ def jobs(
 ):
     with Session() as session:
         active = select(Observation.job_id).where(Observation.status == "open")
-        stmt = select(Job).where(Job.id.in_(active))
+        stmt = select(Job).options(public_data(session, Job)).where(Job.id.in_(active))
         for key, value in (("company", company), ("location", location)):
             if value:
                 stmt = stmt.where(Job.data[key].as_string().icontains(value, autoescape=True))
@@ -314,7 +318,9 @@ def jobs(
         observations = (
             list(
                 session.scalars(
-                    select(Observation).where(Observation.job_id.in_([j.id for j in selected]))
+                    select(Observation)
+                    .options(public_data(session, Observation))
+                    .where(Observation.job_id.in_([j.id for j in selected]))
                 )
             )
             if selected
@@ -334,10 +340,14 @@ def jobs(
 @app.get("/api/v1/jobs/{job_id}", response_model=JobOut, dependencies=[Depends(limit_public_jobs)])
 def job_detail(job_id: int):
     with Session() as session:
-        job = session.get(Job, job_id)
+        job = session.get(Job, job_id, options=[public_data(session, Job)])
         if job is None:
             raise HTTPException(404, "Job not found")
         observations = list(
-            session.scalars(select(Observation).where(Observation.job_id == job_id))
+            session.scalars(
+                select(Observation)
+                .options(public_data(session, Observation))
+                .where(Observation.job_id == job_id)
+            )
         )
         return public_job(job, observations)

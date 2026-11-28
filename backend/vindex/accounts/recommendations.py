@@ -6,6 +6,7 @@ from vindex.accounts.models import Profile
 from vindex.accounts.schemas import ProfileInput, RecommendationsOut
 from vindex.accounts.security import principal, rate_limit
 from vindex.db import Job, Observation, Session
+from vindex.public_queries import public_data
 from vindex.records import public_job
 
 router = APIRouter(prefix="/api/v1/me", tags=["Private recommendations"])
@@ -46,7 +47,11 @@ def recommendations(
             for term in terms
         ]
         active = select(Observation.job_id).where(Observation.status == "open")
-        stmt = select(Job).where(Job.id.in_(active), or_(*conditions))
+        stmt = (
+            select(Job)
+            .options(public_data(session, Job))
+            .where(Job.id.in_(active), or_(*conditions))
+        )
         if profile.preferred_locations:
             stmt = stmt.where(
                 or_(
@@ -93,9 +98,9 @@ def recommendations(
         provenance = (
             list(
                 session.scalars(
-                    select(Observation).where(
-                        Observation.job_id.in_([job.id for _, job, _ in chosen])
-                    )
+                    select(Observation)
+                    .options(public_data(session, Observation))
+                    .where(Observation.job_id.in_([job.id for _, job, _ in chosen]))
                 )
             )
             if chosen

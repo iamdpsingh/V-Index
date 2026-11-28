@@ -10,6 +10,7 @@ import httpx
 from pydantic import ValidationError
 from redis import Redis
 from sqlalchemy import select, update
+from sqlalchemy.exc import InterfaceError, OperationalError
 
 from vindex.connectors.http import RetryAfterError, SnapshotChangedError, UpstreamStatusError
 from vindex.connectors.jobiqo import STAGED_HOSTS as STAGED_JOBIQO_HOSTS
@@ -188,6 +189,7 @@ def due_source_ids(limit: int, active_ids: set[int]) -> list[int]:
 
 async def schedule(concurrency: int) -> None:
     pending: dict[int, asyncio.Task[None]] = {}
+    database_failures = 0
 
     async def one(source_id: int):
         try:
@@ -210,7 +212,20 @@ async def schedule(concurrency: int) -> None:
                     del pending[source_id]
             capacity = concurrency - len(pending)
             if capacity:
-                for source_id in due_source_ids(capacity, set(pending)):
+                try:
+                    due = due_source_ids(capacity, set(pending))
+                except (OperationalError, InterfaceError) as error:
+                    delay = min(900, SCHEDULER_POLL_SECONDS * 2 ** min(database_failures, 5))
+                    database_failures += 1
+                    log_event(
+                        "scheduler_database_unavailable",
+                        error_kind=type(error).__name__,
+                        retry_seconds=delay,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+                database_failures = 0
+                for source_id in due:
                     pending[source_id] = asyncio.create_task(one(source_id))
             if pending:
                 await asyncio.wait(

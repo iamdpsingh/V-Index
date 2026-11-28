@@ -1,5 +1,7 @@
 # Technical privacy and policy review
 
+Latest follow-up: [November 28 public policy and legal readiness review](PRIVACY_REVIEW_2026-11-28.md).
+
 > Documentation reconciled November 21, 2026. This is an active reference; dated evidence retains its original scope. [Documentation register](README.md) · [Complete handoff](../handoff/README.md).
 
 November 21, 2026: production is running. This is an engineering review, not a

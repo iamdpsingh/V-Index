@@ -3,9 +3,28 @@
 import asyncio
 import logging
 import os
+import time
 from urllib.parse import urlsplit
 
 from redis import Redis
+from sqlalchemy.exc import InterfaceError, OperationalError
+
+
+def wait_for_database_registration(operation, log) -> dict:
+    """Keep the bootstrap alive across provider outages without a restart storm."""
+    failures = 0
+    while True:
+        try:
+            return operation()
+        except (OperationalError, InterfaceError) as error:
+            delay = min(900, 30 * 2 ** min(failures, 5))
+            failures += 1
+            log.warning(
+                "Production database unavailable: error_kind=%s retry_seconds=%s",
+                type(error).__name__,
+                delay,
+            )
+            time.sleep(delay)
 
 
 def requeue_repaired_hireology(session) -> list[int]:
@@ -54,16 +73,21 @@ def main() -> int:
 
         with Redis.from_url(redis_url, socket_connect_timeout=5, socket_timeout=5) as redis:
             # Rolling deployments may overlap. Serialize only the idempotent registration.
-            with redis.lock(
-                "vindex:reviewed-source-registration", timeout=120, blocking_timeout=30
-            ):
-                result = register_sources(apply=True)
-                repair_key = "vindex:repair:hireology-ssr-v1"
-                if not redis.exists(repair_key):
-                    with Session() as session:
-                        repaired = requeue_repaired_hireology(session)
-                    redis.setex(repair_key, 7 * 86400, "scheduled")
-                    log.info("Repaired Hireology sources scheduled: count=%s", len(repaired))
+
+            def register():
+                with redis.lock(
+                    "vindex:reviewed-source-registration", timeout=120, blocking_timeout=30
+                ):
+                    result = register_sources(apply=True)
+                    repair_key = "vindex:repair:hireology-ssr-v1"
+                    if not redis.exists(repair_key):
+                        with Session() as session:
+                            repaired = requeue_repaired_hireology(session)
+                        redis.setex(repair_key, 7 * 86400, "scheduled")
+                        log.info("Repaired Hireology sources scheduled: count=%s", len(repaired))
+                    return result
+
+            result = wait_for_database_registration(register, log)
         log.info(
             "Reviewed sources registered: platforms=%s sources=%s new=%s",
             result["verified_platforms"],

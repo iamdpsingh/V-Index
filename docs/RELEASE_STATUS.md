@@ -1,5 +1,24 @@
 # Rolewisp release status
 
+## November 28 current outage and extraction experiments
+
+The public jobs API was observed failing while the static site/catalogue remained
+available. The owner identifies exhausted Neon data-transfer allowance; no live
+recovery is verified. Transfer-reducing queries and bounded database-recovery
+backoff are implemented, but cannot reset a provider quota. Deployment/provider
+access, allowance recovery and fresh successful indexing remain necessary.
+
+All ten runnable libraries from the owner's extraction list and three additional
+HTTP clients passed their explicitly scoped experiments. Four no-code tools are
+blocked by absent accounts/Windows. These tests grant zero new verified platforms;
+coverage remains 71/78. [Results](EXTRACTION_OPTIONS_REVIEW.md).
+
+Public notices now disclose processors/international processing, deletion/backup
+reconciliation, unavailable child-consent controls and the unverified contact.
+[Policy review](PRIVACY_REVIEW_2026-11-28.md) records the remaining operator/legal
+gates. The older dated measurements below are retained as history, not current
+uptime, job-count or completion claims.
+
 Updated November 21, 2026. [Rolewisp](https://rolewisp.vercel.app) is deployed
 with a persistent indexing worker. Coverage expansion remains paused at
 **71/78 platforms (91.0%)**. The [internal release checklist](RELEASE_CHECKLIST.md)

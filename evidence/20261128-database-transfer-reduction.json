@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-28T16:07:47.019858+00:00",
+  "scope": "Disposable local SQLite synthetic single-job JSON result projection; not measured Neon billing, wire bytes or production recovery. PostgreSQL coverage runs in CI.",
+  "results": [
+    {
+      "table": "jobs",
+      "before_serialized_json_bytes": 1000409,
+      "after_serialized_json_bytes": 375,
+      "raw_transferred_after_projection": false
+    },
+    {
+      "table": "observations",
+      "before_serialized_json_bytes": 1000409,
+      "after_serialized_json_bytes": 375,
+      "raw_transferred_after_projection": false
+    }
+  ],
+  "quota_reset_or_provider_change_still_required": true,
+  "production_recovery_verified": false
+}

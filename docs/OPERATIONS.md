@@ -233,3 +233,33 @@ bounded transient retry timing applies; HTTP access/rate cooldowns are unchanged
 Actions critical annotations now name the stale source IDs/providers and counts
 instead of a generic critical-condition message. The failure exit status and
 freshness budget are unchanged. [Incident evidence](../evidence/20261121-production-freshness-incident.json).
+
+## November 28 database transfer outage
+
+The owner reports Neon public-network data-transfer allowance exhausted. The
+public jobs API was observed returning 500 while the static provider catalogue
+continued returning 200. No new password, database URL, paid upgrade or replacement
+database was provisioned. Local Vercel authentication also needed renewal.
+
+Remediation now avoids re-reading large canonical/observation JSON on ordinary
+single-source refreshes. Public search, detail and recommendation queries remove
+the `raw` member inside PostgreSQL/SQLite before transferring results. Descriptions,
+salary/source metadata, timestamps, filters, deduplication and original stored
+observations remain intact. This is an egress reduction, not a quota reset.
+[Synthetic local projection measurement](../evidence/20261128-database-transfer-reduction.json)
+is explicitly not measured Neon billing or a live recovery result.
+
+Temporary database operational/interface failures return no-store HTTP 503 with
+Retry-After 60, without driver credentials or SQL parameters. Schema/programming
+errors remain 500. The scheduler and production registration bootstrap wait on a
+bounded 30/60/120/.../900-second backoff instead of terminating/hot-looping on a
+temporary database outage. They retry automatically when access becomes available;
+this does not turn a failed fetch into a successful refresh or close jobs.
+
+Recovery still needs the provider's transfer allowance to reset or an owner-approved
+hosting/plan change, then actual checks of schema, job search, worker heartbeat,
+new successful refreshes and backup age. Do not create extra provider accounts or
+rotate projects/IPs to evade limits. Review real transfer usage after recovery;
+scheduled full backups, large staged crawls, descriptions and duplicate merges
+still consume transfer. No perpetual free-tier capacity or live freshness is promised.
+[Provider plan/transfer documentation](https://neon.com/docs/introduction/plans).

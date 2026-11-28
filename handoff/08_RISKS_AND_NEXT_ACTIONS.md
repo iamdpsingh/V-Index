@@ -1,5 +1,13 @@
 # 08 · Risks, dependencies and next actions
 
+November 28 priority update: the owner reports Neon data-transfer quota exhausted;
+production search recovery is unverified. Query transfer reductions and database
+retry/backoff are prepared, but do not reset that allowance. All runnable extraction
+options have scoped test results; no new platform is verified. See the
+[current release status](../docs/RELEASE_STATUS.md),
+[option comparison](../docs/EXTRACTION_OPTIONS_REVIEW.md) and
+[public policy follow-up](../docs/PRIVACY_REVIEW_2026-11-28.md).
+
 Baseline November 21, 2026. Owners below are **proposed responsibilities**, not
 claims that a receiving team or provider has accepted them. Dhruv Pratap Singh
 retains product decisions until named recipients take over. No due dates or
