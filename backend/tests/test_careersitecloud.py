@@ -6,6 +6,7 @@ import httpx
 import pytest
 from vindex.connectors.careersitecloud import CareerSiteCloudConnector
 from vindex.connectors.registry import create_connector, detect
+from vindex.connectors.robots import RobotsPolicy
 
 HOST = "wpp.careersitecloud.com"
 ORIGIN = "https://" + HOST
@@ -33,12 +34,40 @@ def detail() -> bytes:
     <div class="form-apply"><button type="submit">Apply</button></div></div></html>""".encode()
 
 
-def page(count: int, ids: list[str], next_path: str | None = None) -> bytes:
-    items = "".join(f'<li><h3><a href="/job-{i}-analyst-mumbai">Analyst</a></h3></li>' for i in ids)
-    pager = f'<a href="{next_path}">2</a>' if next_path else ""
-    return f"""<html><h1 class="total-jobs">{count}<span> jobs</span></h1>
-    <div class="job-listing-full"><ul>{items}</ul></div>
-    <div class="pager">{pager}</div></html>""".encode()
+def sitemap(ids: list[str]) -> bytes:
+    items = "".join(f"<url><loc>{ORIGIN}/job-{i}-analyst-mumbai</loc></url>" for i in ids)
+    return (
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + items + "</urlset>"
+    ).encode()
+
+
+def homepage() -> bytes:
+    return (
+        f'<html><div class="job-listing"><a href="{URL}">Analyst</a>'
+        '<a href="/search">Load more</a></div></html>'
+    ).encode()
+
+
+def test_sitemap_rejects_unsafe_duplicate_or_empty_rosters():
+    c = CareerSiteCloudConnector(HOST, httpx.AsyncClient())
+    assert c.sitemap(sitemap([ID])) == {ID: URL}
+    extra = f"<url><loc>{ORIGIN}/media</loc></url>" * 2
+    assert c.sitemap(sitemap([ID]).replace(b"</urlset>", (extra + "</urlset>").encode())) == {
+        ID: URL
+    }
+    assert c.identifier(URL.replace("analyst-mumbai", "s%c3%a3o-paulo")) == ID
+    for suffix in ["%2fadmin", "%0a", "%zz", "../x"]:
+        with pytest.raises(ValueError):
+            c.identifier(URL.replace("analyst-mumbai", suffix))
+    for body in [
+        sitemap([]),
+        sitemap([ID, ID]),
+        sitemap([ID]).replace(HOST.encode(), b"localhost"),
+        sitemap([ID])[:-5],
+        b'<!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]><urlset>&e;</urlset>',
+    ]:
+        with pytest.raises(ValueError):
+            c.sitemap(body)
 
 
 def test_native_fields_and_safe_registry():
@@ -70,22 +99,6 @@ def test_conflicting_or_unsafe_detail_rejected(old, new):
         c.parse((URL, detail().replace(old, new)))
 
 
-def test_pagination_requires_full_pages_and_advertised_next():
-    c = CareerSiteCloudConnector(HOST, httpx.AsyncClient())
-    ids = [f"{i:024x}" for i in range(20)]
-    total, rows, next_url = c.page(page(21, ids, "/search/1"), 0)
-    assert total == 21 and len(rows) == 20 and next_url == ORIGIN + "/search/1"
-    assert c.page(page(21, [ID]), 1)[2] is None
-    for body in [
-        page(21, ids),
-        page(21, ids[:-1], "/search/1"),
-        page(21, ids, "/wpp/1"),
-        page(21, ids[:-1] + [ids[0]], "/search/1"),
-    ]:
-        with pytest.raises(ValueError):
-            c.page(body, 0)
-
-
 def test_fetch_failure_and_roster_change_never_return_complete(monkeypatch):
     monkeypatch.setattr("vindex.connectors.robots.RobotsPolicy.delay", lambda self: 0)
 
@@ -96,11 +109,13 @@ def test_fetch_failure_and_roster_change_never_return_complete(monkeypatch):
             nonlocal reads
             if request.url.path == "/robots.txt":
                 return httpx.Response(200, text="User-agent: *\nAllow: /")
-            if request.url.path == "/search":
+            if request.url.path == "/sitemap.xml":
                 reads += 1
                 if not changed:
                     return httpx.Response(404)
-                return httpx.Response(200, content=page(1, [ID if reads == 1 else "f" * 24]))
+                return httpx.Response(200, content=sitemap([ID if reads == 1 else "f" * 24]))
+            if request.url.path == "/":
+                return httpx.Response(200, content=homepage())
             return httpx.Response(200, content=detail())
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
@@ -121,13 +136,49 @@ def test_complete_snapshot_requires_successful_details_and_final_roster(monkeypa
             paths.append(request.url.path)
             if request.url.path == "/robots.txt":
                 return httpx.Response(200, text="User-agent: *\nAllow: /")
-            if request.url.path == "/search":
-                return httpx.Response(200, content=page(1, [ID]))
+            if request.url.path == "/sitemap.xml":
+                return httpx.Response(200, content=sitemap([ID]))
+            if request.url.path == "/":
+                return httpx.Response(200, content=homepage())
             return httpx.Response(200, content=detail())
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
             batch = await CareerSiteCloudConnector(HOST, client).discover()
         assert batch.complete and len(batch.jobs) == 1
-        assert paths == ["/robots.txt", "/search", urlsplit(URL).path, "/search"]
+        assert paths == [
+            "/robots.txt",
+            "/sitemap.xml",
+            "/",
+            urlsplit(URL).path,
+            "/sitemap.xml",
+            "/",
+        ]
 
     asyncio.run(run())
+
+
+def test_homepage_missing_id_rejected_but_stale_slug_uses_sitemap(monkeypatch):
+    monkeypatch.setattr("vindex.connectors.robots.RobotsPolicy.delay", lambda self: 0)
+
+    async def run(missing: bool):
+        def respond(request):
+            if request.url.path == "/robots.txt":
+                return httpx.Response(200, text="User-agent: *\nAllow: /")
+            if request.url.path == "/sitemap.xml":
+                return httpx.Response(200, content=sitemap([ID]))
+            body = homepage().replace(b"analyst-mumbai", b"analyst-andheri")
+            if missing:
+                body = body.replace(ID.encode(), b"f" * 24)
+            return httpx.Response(200, content=body)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+            c = CareerSiteCloudConnector(HOST, client)
+            policy = await RobotsPolicy.load(c.http, ORIGIN)
+            if missing:
+                with pytest.raises(ValueError, match="lags"):
+                    await c.roster(policy)
+            else:
+                assert await c.roster(policy) == {ID: URL}
+
+    asyncio.run(run(False))
+    asyncio.run(run(True))

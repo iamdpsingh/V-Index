@@ -1,0 +1,36 @@
+[
+  {
+    "host": "mn-dps.careersitecloud.com",
+    "at": "2026-12-01T12:38:57.820126+00:00",
+    "complete": false,
+    "target_requested": false,
+    "robots_allowed": false,
+    "error_kind": "ValueError",
+    "error": "Career page robots policy disallows this request"
+  },
+  {
+    "host": "bca.careersitecloud.com",
+    "at": "2026-12-01T12:38:57.850528+00:00",
+    "complete": false,
+    "target_requested": false,
+    "robots_allowed": false,
+    "error_kind": "ValueError",
+    "error": "Career page robots policy disallows this request"
+  },
+  {
+    "host": "duke-health.careersitecloud.com",
+    "at": "2026-12-01T12:38:57.853167+00:00",
+    "complete": false,
+    "target_requested": false,
+    "error_kind": "UpstreamStatusError",
+    "error": "Upstream HTTP 403"
+  },
+  {
+    "host": "abt-associates.careersitecloud.com",
+    "at": "2026-12-01T12:38:57.855597+00:00",
+    "complete": false,
+    "target_requested": false,
+    "error_kind": "UpstreamStatusError",
+    "error": "Upstream HTTP 403"
+  }
+]

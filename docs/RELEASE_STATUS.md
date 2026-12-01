@@ -1,5 +1,13 @@
 # Rolewisp release status
 
+## December 1 coverage follow-up
+
+CareerSiteCloud now discovers 2,119 unique IDs from its native sitemap, including
+multilingual slugs. A full attempt validated 123 details before a sitemap-linked
+HTTP 404 stopped reconciliation. Fresh remaining-platform policy checks and four
+other CareerSiteCloud tenants did not resolve the external gates. Complete
+coverage stays **71/78**. [Current report](COVERAGE_REVIEW_2026-12-01.md).
+
 ## November 28 coverage expansion resumed
 
 The owner resumed the seven remaining platforms. A real Talenetic entity-comparison

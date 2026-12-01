@@ -3510,19 +3510,34 @@
         "code_sha256": "c18adb8b74632c192423dbe2ecc2c5b8534c0bde3706243a82d32c680b75720f",
         "error": "Full search HTTP 502; homepage includes a job detail returning HTTP 301",
         "evidence": "evidence/20261128-careersitecloud-native-sample.json"
+      },
+      {
+        "provider": "CareerSiteCloud",
+        "url": "https://wpp.careersitecloud.com/",
+        "at": "2026-12-01T12:38:34.293166+00:00",
+        "finished_at": "2026-12-01T12:39:46.644244+00:00",
+        "status": "FAILED",
+        "complete": false,
+        "count": 123,
+        "roster_count": 2119,
+        "code_sha256": "513a5a82689a04b9d4ecb039f48f3b734108303d79eef5d7785a251ecf4b1f47",
+        "error": "Upstream HTTP 404",
+        "evidence": "evidence/20261201-careersitecloud-full-attempt.json"
       }
     ],
-    "last_run_at": "2026-11-28T16:47:48.796958+00:00",
-    "extraction_count": 9,
-    "failure_reason": "Nine native details validated; complete roster and second independent installation remain unverified.",
+    "last_run_at": "2026-12-01T12:39:46.644244+00:00",
+    "extraction_count": 123,
+    "failure_reason": "Native sitemap enumerated 2119 unique IDs; 123 full details validated before a sitemap-linked HTTP 404. Second independent installation remains blocked.",
     "limitations": [
-      "Only reviewed wpp.careersitecloud.com is accepted; vendor apex robots 403 does not establish tenant availability",
-      "Native title, employer, full description, location, posting date, employment type and public application URL parsed on nine current details",
-      "Bounded 5000-job enumeration requires exact page totals, distinct IDs and stable full roster before and after details; no partial snapshot can publish",
-      "The unfiltered /search endpoint returns HTTP 502; a homepage-linked detail returned HTTP 301 and was not automatically followed",
-      "Search pagination parser is tested against the observed template, but full unfiltered live enumeration remains unverified",
-      "The /wpp route is a keyword-filtered view, not an independent installation and not full-board evidence",
-      "No production data imported; this platform remains excluded from the 71/78 verified count"
+      "Only reviewed wpp.careersitecloud.com is accepted; other reviewed tenant robots deny crawling or return HTTP 403",
+      "Native sitemap discovery replaces the failing /search route; 2119 unique job IDs enumerated on December 1",
+      "Accepts percent-encoded multilingual slugs and repeated non-job category URLs; duplicate job identities, hostile XML and foreign hosts fail",
+      "Cross-checks homepage immutable IDs against the sitemap; uses current sitemap slugs instead of following stale homepage redirects",
+      "123 native details passed full field validation before a sitemap-linked HTTP 404; the full snapshot remains incomplete",
+      "Every detail and final roster must succeed unchanged before reconciliation; HTTP errors never close listings",
+      "Unfiltered search and the advertised exact-employer search query still return HTTP 502",
+      "Complete second-tenant evidence and large-board checkpointing within the worker budget remain outstanding",
+      "No production import; excluded from the 71/78 fully verified platform count"
     ]
   },
   {

@@ -4,8 +4,11 @@ import asyncio
 import json
 import re
 from urllib.parse import quote, urljoin, urlsplit
+from xml.etree.ElementTree import ParseError
 
 import httpx
+from defusedxml import ElementTree
+from defusedxml.common import DefusedXmlException
 from vindex.connectors.http import PublicHTTP, SnapshotChangedError
 from vindex.connectors.jobboardio import document
 from vindex.connectors.public import text
@@ -13,7 +16,7 @@ from vindex.connectors.robots import RobotsPolicy
 from vindex.schemas import Enumeration, JobInput
 
 HOSTS = frozenset({"wpp.careersitecloud.com"})
-JOB_PATH = re.compile(r"/job-([a-f0-9]{24})-[a-z0-9-]{1,500}")
+JOB_PATH = re.compile(r"/job-([a-f0-9]{24})-(?:[a-z0-9-]|%[89a-fA-F][a-fA-F0-9]){1,500}")
 MAX_JOBS = 5_000
 
 
@@ -47,55 +50,53 @@ class CareerSiteCloudConnector:
         if cursor:
             raise ValueError("CareerSiteCloud uses advertised HTML pagination")
         policy = await RobotsPolicy.load(self.http, self.origin)
-        return await self.read(self.origin + "/search", policy)
-
-    def page(self, body: bytes, index: int) -> tuple[int, dict[str, str], str | None]:
-        soup = document(body)
-        counts = soup.select("h1.total-jobs")
-        if len(counts) != 1:
-            raise ValueError("Missing CareerSiteCloud roster total")
-        count = re.fullmatch(r"([0-9]+)\s+jobs?", counts[0].get_text(" ", strip=True))
-        if not count or not 0 <= int(count[1]) <= MAX_JOBS:
-            raise ValueError("Invalid CareerSiteCloud roster total")
-        total = int(count[1])
-        rows = {}
-        for item in soup.select(".job-listing-full > ul > li"):
-            links = item.select("h3 > a[href]")
-            if len(links) != 1:
-                raise ValueError("Missing CareerSiteCloud listing link")
-            url = urljoin(self.origin, str(links[0]["href"]))
-            identifier = self.identifier(url)
-            if identifier in rows:
-                raise ValueError("Duplicate CareerSiteCloud listing")
-            rows[identifier] = url
-        expected = min(20, max(0, total - index * 20))
-        if len(rows) != expected:
-            raise ValueError("Incomplete CareerSiteCloud result page")
-        next_url = None
-        if (index + 1) * 20 < total:
-            candidates = soup.select(".pager a[href]")
-            next_links = [a for a in candidates if a.get_text(strip=True) == str(index + 2)]
-            if len(next_links) != 1:
-                raise ValueError("Missing CareerSiteCloud next page")
-            next_url = urljoin(self.origin, str(next_links[0]["href"]))
-            if self.scope(next_url) != f"/search/{index + 1}":
-                raise ValueError("Filtered or out-of-order CareerSiteCloud pagination")
-        return total, rows, next_url
+        return await self.read(self.origin + "/sitemap.xml", policy)
 
     async def roster(self, policy: RobotsPolicy) -> dict[str, str]:
-        url: str | None = self.origin + "/search"
+        # The reviewed tenant's empty search route returns 502. Its public
+        # sitemap is a native alternative, not a filtered search or API alias.
+        body = await self.read(self.origin + "/sitemap.xml", policy)
+        rows = self.sitemap(body)
+        home = document(await self.read(self.origin + "/", policy))
+        preview: dict[str, str] = {}
+        for anchor in home.select(".job-listing a[href]"):
+            url = urljoin(self.origin, str(anchor["href"]))
+            if not urlsplit(url).path.startswith("/job-"):
+                continue
+            identifier = self.identifier(url)
+            if identifier in preview and preview[identifier] != url:
+                raise SnapshotChangedError("Conflicting CareerSiteCloud homepage job URLs")
+            preview[identifier] = url
+        if not preview or not preview.keys() <= rows.keys():
+            raise SnapshotChangedError("CareerSiteCloud sitemap lags the public homepage")
+        # Homepage slugs can be stale (e.g. Andheri renamed to Mumbai). Keep
+        # the current sitemap URL for the same immutable ID; never follow the
+        # stale homepage redirect. Detail JSON-LD must still match that URL.
+        return rows
+
+    def sitemap(self, body: bytes) -> dict[str, str]:
+        try:
+            root = ElementTree.fromstring(body)
+        except (ParseError, DefusedXmlException) as error:
+            raise ValueError("Malformed or unsafe CareerSiteCloud sitemap") from error
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        if root.tag != ns + "urlset" or not 0 < len(root) <= MAX_JOBS + 500:
+            raise ValueError("Unsupported CareerSiteCloud sitemap shape or size")
         rows: dict[str, str] = {}
-        total = None
-        index = 0
-        while url is not None:
-            page_total, page_rows, url = self.page(await self.read(url, policy), index)
-            if (total is not None and total != page_total) or rows.keys() & page_rows.keys():
-                raise SnapshotChangedError("CareerSiteCloud pagination changed or repeated")
-            total = page_total
-            rows.update(page_rows)
-            index += 1
-        if len(rows) != total:
-            raise ValueError("Incomplete CareerSiteCloud roster")
+        for entry in root:
+            locations = entry.findall(ns + "loc")
+            if entry.tag != ns + "url" or len(locations) != 1 or not locations[0].text:
+                raise ValueError("Missing CareerSiteCloud sitemap URL")
+            url = locations[0].text
+            path = self.scope(url)
+            if not path.startswith("/job-"):
+                continue  # Public agency/location/site pages are not jobs.
+            identifier = self.identifier(url)
+            if identifier in rows:
+                raise ValueError("Repeated CareerSiteCloud sitemap job identity")
+            rows[identifier] = url
+        if not rows or len(rows) > MAX_JOBS:
+            raise ValueError("Empty or oversized CareerSiteCloud job sitemap")
         return rows
 
     def parse(self, payload: tuple[str, bytes]) -> list[JobInput]:
